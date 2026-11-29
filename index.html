@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gün Batımı Oyunları</title>
+<style>
+:root{color-scheme:dark;--bg:#14142b;--ink:#f5efe6;--gold:#f6c85f;--coral:#e8806a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(#2b2d5b,#14142b 60%);color:var(--ink);font-family:"Trebuchet MS",Verdana,sans-serif;padding:24px 16px}
+main{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1{margin:12px 0 0;font-size:clamp(34px,10vw,52px);line-height:1;color:#fff3b0;text-shadow:0 3px 0 var(--coral),0 6px 0 #9a5fb5,0 12px 20px rgba(0,0,0,.5)}
+p{margin:0;opacity:.85}
+.pill{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;background:rgba(255,255,255,.1);border-radius:999px;padding:8px 14px;font-size:15px}
+.dot{width:10px;height:10px;border-radius:50%;background:#8fd36a;box-shadow:0 0 8px #8fd36a}
+.card{display:block;text-decoration:none;color:inherit;border-radius:20px;overflow:hidden;background:rgba(20,20,43,.8);border:2px solid rgba(255,255,255,.15)}
+.art{height:140px;background:linear-gradient(#2b2d5b,#e8806a);position:relative}
+.art i{position:absolute;right:40px;bottom:-26px;width:90px;height:90px;border-radius:50%;background:var(--gold)}
+.art b{position:absolute;left:0;right:0;bottom:0;height:34px;background:#1c1b33;border-top:6px solid var(--gold)}
+.art em{position:absolute;left:46px;bottom:34px;width:22px;height:28px;background:#7fe0d0;border-radius:6px}
+.info{padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.info h2{margin:0;font-size:22px}
+.btn{align-self:flex-start;margin-top:6px;background:var(--coral);color:#14142b;font-weight:bold;border-radius:12px;padding:10px 18px}
+.soon{opacity:.5;border-style:dashed;padding:22px;text-align:center}
+footer{opacity:.6;font-size:13px;text-align:center;margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+  <h1>Gün Batımı<br>Oyunları</h1>
+  <p>Tarayıcıda oynanan küçük oyunlar.</p>
+  <div class="pill"><span class="dot"></span><span>Şu an <b data-canli>–</b> kişi oynuyor</span></div>
+  <a class="card" href="oyun.html">
+    <div class="art"><i></i><em></em><b></b></div>
+    <div class="info">
+      <h2>Gün Batımı Koşusu</h2>
+      <p>Kardeşini kurtarmak için 3 Chapter ve 90 bölümlük bir macera.</p>
+      <span class="btn">Oyna</span>
+    </div>
+  </a>
+  <div class="card soon">Yeni oyun yakında...</div>
+  <footer>Bu sitede kişisel bilgi toplanmaz.</footer>
+</main>
+<script src="firebase-config.js"></script>
+<script src="sayac.js"></script>
+</body>
+</html>
