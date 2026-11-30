@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Satranç Lab · PlayLab</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0b0d18;
+  --panel:#14182b;
+  --panel2:#1c223c;
+  --border:rgba(255,255,255,.12);
+  --ink:#f5f0e6;
+  --gold:#f6c85f;
+  --teal:#5ce1e6;
+  --coral:#ff6b6b;
+  --ok:#7ed957;
+  --sq-light:#e8d7b9;
+  --sq-dark:#7d5a3c;
+}
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none}
+html,body{
+  margin:0;padding:0;width:100%;min-height:100%;
+  background:radial-gradient(circle at top,#1c2342 0%,#0b0d18 75%);
+  color:var(--ink);
+  font-family:"Trebuchet MS",Verdana,sans-serif;
+}
+.app{
+  max-width:440px;
+  min-height:100vh;
+  min-height:100dvh;
+  margin:0 auto;
+  padding:12px 12px 22px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.back{
+  text-decoration:none;color:var(--ink);background:rgba(255,255,255,.1);
+  padding:6px 11px;border-radius:10px;font-size:13px;font-weight:bold;
+}
+.brand-title{font-size:18px;font-weight:bold;color:#fff3b0}
+.gold-pill{
+  background:rgba(246,200,95,.14);border:1px solid rgba(246,200,95,.45);
+  color:var(--gold);padding:6px 11px;border-radius:99px;font-size:13px;font-weight:bold;
+}
+
+.screen{display:none;flex-direction:column;gap:10px;flex:1}
+.screen.active{display:flex}
+
+.card{
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:16px;padding:13px;display:flex;flex-direction:column;gap:9px;
+}
+.card h2,.card h3{margin:0;color:#fff3b0;font-size:15px}
+.sub{margin:0;font-size:12px;opacity:.78;line-height:1.4}
+
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat-box{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:12px;padding:8px;text-align:center;
+}
+.stat-box small{display:block;font-size:11px;opacity:.72}
+.stat-box b{font-size:15px;color:var(--teal)}
+.stat-box.g b{color:var(--gold)}
+.stat-box.w b{color:var(--ok)}
+
+.elo-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.elo-btn{
+  background:var(--panel2);border:2px solid var(--border);
+  border-radius:12px;padding:10px;text-align:left;cursor:pointer;color:var(--ink);
+}
+.elo-btn.active{border-color:var(--gold);background:#282638;box-shadow:0 0 12px rgba(246,200,95,.25)}
+.elo-btn b{display:block;font-size:14px;color:#fff3b0}
+.elo-btn span{font-size:11px;opacity:.8}
+
+button{
+  border:none;border-radius:12px;padding:11px 12px;
+  font-family:inherit;font-size:14px;font-weight:bold;
+  cursor:pointer;color:var(--ink);background:var(--panel2);
+  border:1px solid rgba(255,255,255,.15);
+}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.4;cursor:not-allowed}
+
+.btn-primary{
+  background:linear-gradient(90deg,#f6c85f,#e8806a);
+  color:#131524;border:none;font-size:16px;padding:13px;
+}
+.btn-market{background:#1d3b52;border-color:var(--teal)}
+.btn-hint{background:#234636;border-color:var(--ok);font-size:12px;padding:8px 10px}
+.btn-perk{background:#3b264d;border-color:#c98aff;font-size:12px;padding:8px 10px}
+
+/* Oyun İçi Üst Bilgi */
+.match-bar{
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:12px;padding:8px 11px;font-size:12px;
+}
+.turn-badge{
+  padding:4px 9px;border-radius:99px;font-weight:bold;
+  background:rgba(92,225,230,.18);color:var(--teal);
+}
+.turn-badge.ai{background:rgba(255,107,107,.18);color:var(--coral)}
+
+/* Tahta */
+.board-wrap{
+  width:100%;aspect-ratio:1/1;
+  background:#1d1612;border:3px solid #4d3826;
+  border-radius:14px;overflow:hidden;
+  display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);
+  box-shadow:0 10px 28px rgba(0,0,0,.55);
+}
+.sq{
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(22px,7.2vw,36px);
+  position:relative;cursor:pointer;
+}
+.sq.light{background:var(--sq-light);color:#1a1a1a}
+.sq.dark{background:var(--sq-dark);color:#111}
+.sq.sel{outline:3px solid #22c55e;outline-offset:-3px;background:#86efac!important}
+.sq.move::after{
+  content:"";width:14px;height:14px;border-radius:50%;
+  background:rgba(16,185,129,.78);border:2px solid #fff;
+}
+.sq.cap{background:#fca5a5!important;outline:3px solid #ef4444;outline-offset:-3px}
+.sq.hint-from{outline:3px solid #38bdf8;outline-offset:-3px;background:#7dd3fc!important}
+.sq.hint-to{outline:3px dashed #0284c7;outline-offset:-3px;background:#bae6fd!important}
+.sq.check{background:#f87171!important}
+.piece-w{
+  text-shadow:0 1px 2px rgba(255,255,255,.8),0 2px 4px rgba(0,0,0,.45);
+  z-index:2;
+}
+.piece-b{
+  text-shadow:0 1px 2px rgba(0,0,0,.85);
+  z-index:2;
+}
+.shield-dot{
+  position:absolute;top:2px;right:2px;font-size:11px;line-height:1;z-index:3;
+}
+
+.hint-box{
+  background:var(--panel);border:1px solid rgba(126,217,87,.35);
+  border-radius:12px;padding:9px 11px;font-size:12px;
+  color:#d9f99d;min-height:38px;display:flex;align-items:center;
+}
+.game-actions{display:grid;grid-template-columns:1fr 1fr auto;gap:7px}
+
+/* Market Kartları */
+.shop-item{
+  background:var(--panel2);border:1px solid var(--border);
+  border-radius:12px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.shop-item b{display:block;font-size:13px;color:#fff3b0}
+.shop-item small{font-size:11px;opacity:.78;display:block}
+.live{text-align:center;font-size:12px;opacity:.65;margin-top:auto}
+
+.modal{
+  position:fixed;inset:0;background:rgba(7,9,18,.88);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:18px;z-index:50;
+}
+.modal.open{display:flex}
+.mbox{
+  background:var(--panel);border:2px solid var(--gold);
+  border-radius:20px;padding:20px;max-width:340px;width:100%;text-align:center;
+  display:flex;flex-direction:column;gap:10px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <a class="back" href="index.html">← Vitrin</a>
+    <span class="brand-title">♟️ Satranç Lab</span>
+    <span class="gold-pill">🪙 <span id="topGold">0</span></span>
+  </div>
+
+  <!-- GİRİŞ MENÜSÜ -->
+  <section class="screen active" id="menuScreen">
+    <div class="card">
+      <h2>Ana Menü</h2>
+      <p class="sub">Elo seviyesini seç, yapay zekaya karşı maç kazan, altın topla ve marketten özel yetenekler aç.</p>
+      <div class="stats-row">
+        <div class="stat-box"><small>Elo Puanın</small><b id="menuElo">800</b></div>
+        <div class="stat-box w"><small>Galibiyet</small><b id="menuWins">0</b></div>
+        <div class="stat-box g"><small>Toplam Altın</small><b id="menuGold">0</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Rakip Elo Seviyesi</h3>
+      <div class="elo-grid">
+        <button class="elo-btn active" data-elo="600" onclick="pickElo(600)"><b>600 · Acemi</b><span>Rahat başlangıç · +25 🪙</span></button>
+        <button class="elo-btn" data-elo="1100" onclick="pickElo(1100)"><b>1100 · Kulüp</b><span>Dengeli taktik · +45 🪙</span></button>
+        <button class="elo-btn" data-elo="1600" onclick="pickElo(1600)"><b>1600 · Usta Adayı</b><span>Dikkatli AI · +75 🪙</span></button>
+        <button class="elo-btn" data-elo="2100" onclick="pickElo(2100)"><b>2100 · Büyükusta</b><span>Zorlu hesaplama · +120 🪙</span></button>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="startMatch()">⚔️ Maça Başla</button>
+    <button class="btn-market" onclick="openShop()">🛒 Market & Özellikler</button>
+    <div class="live">Şu an <b data-canli>–</b> kişi oynuyor</div>
+  </section>
+
+  <!-- OYUN EKRANI -->
+  <section class="screen" id="gameScreen">
+    <div class="match-bar">
+      <div>Rakip: <b id="oppLabel">600 Elo</b></div>
+      <div class="turn-badge" id="turnBadge">Sıra Sende (Beyaz)</div>
+    </div>
+
+    <div class="board-wrap" id="board"></div>
+
+    <div class="hint-box" id="hintText">Hamle yapmak için beyaz bir taş seç veya 💡 İpucu al.</div>
+
+    <div class="game-actions">
+      <button class="btn-hint" onclick="showHint()">💡 İpucu</button>
+      <button class="btn-perk" id="btnDoubleMove" onclick="activateDoubleMove()">⚡ Çifte Hamle</button>
+      <button onclick="goMenu()">Menü</button>
+    </div>
+    <div class="live">Şu an <b data-canli>–</b> kişi oynuyor</div>
+  </section>
+
+  <!-- MARKET EKRANI -->
+  <section class="screen" id="shopScreen">
+    <div class="card">
+      <h2>🛒 Özellik Marketi</h2>
+      <p class="sub">Aldığın özellikler otomatik olarak aktif kalır ve yeni maçlarda devreye girer.</p>
+    </div>
+
+    <div class="shop-item">
+      <div><b>🛡️ Kalkanlı Piyon</b><small>İlk piyonuna tek seferlik darbe kalkanı verir.</small></div>
+      <button id="buyShield" onclick="buyPerk('shield',80)">80 🪙</button>
+    </div>
+
+    <div class="shop-item">
+      <div><b>⚡ Çifte Hamle</b><small>Maçta 1 kez art arda iki hamle yapmanı sağlar.</small></div>
+      <button id="buyDouble" onclick="buyPerk('double',140)">140 🪙</button>
+    </div>
+
+    <div class="shop-item">
+      <div><b>👑 Vezir Takviyesi</b><small>Maça ekstra Vezir (b1 karesinde) başlarsın.</small></div>
+      <button id="buyQueen" onclick="buyPerk('queen',180)">180 🪙</button>
+    </div>
+
+    <div class="shop-item">
+      <div><b>✨ Altın Bereketi</b><small>Galibiyet altın ödülünü +%50 artırır.</small></div>
+      <button id="buyBonus" onclick="buyPerk('bonus',110)">110 🪙</button>
+    </div>
+
+    <button class="btn-primary" onclick="goMenu()">← Menüye Dön</button>
+    <div class="live">Şu an <b data-canli>–</b> kişi oynuyor</div>
+  </section>
+</div>
+
+<div class="modal" id="resModal">
+  <div class="mbox">
+    <h2 id="resTitle" style="margin:0;color:#fff3b0">Maç Bitti</h2>
+    <p id="resDesc" style="margin:0;font-size:13px;line-height:1.4"></p>
+    <button class="btn-primary" onclick="startMatch()">Tekrar Oyna</button>
+    <button onclick="goMenu()">Ana Menü</button>
+  </div>
+</div>
+
+<script>
+const GLYPHS = {
+  wK:"♔", wQ:"♕", wR:"♖", wB:"♗", wN:"♘", wP:"♙",
+  bK:"♚", bQ:"♛", bR:"♜", bB:"♝", bN:"♞", bP:"♟"
+};
+const VAL = { K:900, Q:90, R:50, B:33, N:32, P:10 };
+const REWARD_BY_ELO = { 600:25, 1100:45, 1600:75, 2100:120 };
+const FILES = ["a","b","c","d","e","f","g","h"];
+
+let state = {
+  gold: Number(localStorage.getItem("pl_chess_gold") || 50),
+  elo: Number(localStorage.getItem("pl_chess_elo") || 800),
+  wins: Number(localStorage.getItem("pl_chess_wins") || 0),
+  perks: JSON.parse(localStorage.getItem("pl_chess_perks") || '{"shield":false,"double":false,"queen":false,"bonus":false}')
+};
+
+let targetElo = 600;
+let board = [];
+let turn = "w";
+let sel = null;
+let legalMoves = [];
+let hintMove = null;
+let shieldPos = null;
+let doubleReady = false;
+let extraTurnActive = false;
+let gameOver = false;
+
+function saveState() {
+  localStorage.setItem("pl_chess_gold", state.gold);
+  localStorage.setItem("pl_chess_elo", state.elo);
+  localStorage.setItem("pl_chess_wins", state.wins);
+  localStorage.setItem("pl_chess_perks", JSON.stringify(state.perks));
+}
+
+function syncMenuUI() {
+  document.getElementById("topGold").textContent = state.gold;
+  document.getElementById("menuGold").textContent = state.gold;
+  document.getElementById("menuElo").textContent = state.elo;
+  document.getElementById("menuWins").textContent = state.wins;
+
+  document.querySelectorAll(".elo-btn").forEach(btn => {
+    btn.classList.toggle("active", Number(btn.dataset.elo) === targetElo);
+  });
+
+  const map = [["shield","buyShield",80],["double","buyDouble",140],["queen","buyQueen",180],["bonus","buyBonus",110]];
+  map.forEach(([k, id, cost]) => {
+    const b = document.getElementById(id);
+    if (state.perks[k]) {
+      b.textContent = "Açık ✓";
+      b.disabled = true;
+    } else {
+      b.textContent = cost + " 🪙";
+      b.disabled = state.gold < cost;
+    }
+  });
+}
+
+function pickElo(val) {
+  targetElo = val;
+  syncMenuUI();
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  syncMenuUI();
+}
+function goMenu() {
+  document.getElementById("resModal").classList.remove("open");
+  showScreen("menuScreen");
+}
+function openShop() { showScreen("shopScreen"); }
+
+function buyPerk(key, cost) {
+  if (state.perks[key] || state.gold < cost) return;
+  state.gold -= cost;
+  state.perks[key] = true;
+  saveState();
+  syncMenuUI();
+}
+
+function createInitialBoard() {
+  const b = [
+    ["bR","bN","bB","bQ","bK","bB","bN","bR"],
+    ["bP","bP","bP","bP","bP","bP","bP","bP"],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    [null,null,null,null,null,null,null,null],
+    ["wP","wP","wP","wP","wP","wP","wP","wP"],
+    ["wR","wN","wB","wQ","wK","wB","wN","wR"]
+  ];
+  shieldPos = null;
+  if (state.perks.queen) b[7][1] = "wQ";
+  if (state.perks.shield) shieldPos = "6,4"; // e2 piyonu
+  return b;
+}
+
+function startMatch() {
+  document.getElementById("resModal").classList.remove("open");
+  board = createInitialBoard();
+  turn = "w";
+  sel = null;
+  legalMoves = [];
+  hintMove = null;
+  doubleReady = Boolean(state.perks.double);
+  extraTurnActive = false;
+  gameOver = false;
+  document.getElementById("oppLabel").textContent = `${targetElo} Elo AI`;
+  document.getElementById("hintText").textContent = "Sıra sende! Bir taş seç veya 💡 İpucu butonuna dokun.";
+  showScreen("gameScreen");
+  renderBoard();
+}
+
+function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+function rawMovesFor(bd, r, c) {
+  const piece = bd[r][c];
+  if (!piece) return [];
+  const col = piece[0], type = piece[1];
+  const enemy = col === "w" ? "b" : "w";
+  const moves = [];
+
+  const slide = (dirs) => {
+    for (const [dr, dc] of dirs) {
+      let nr = r + dr, nc = c + dc;
+      while (inBounds(nr, nc)) {
+        if (!bd[nr][nc]) moves.push([nr, nc]);
+        else {
+          if (bd[nr][nc][0] === enemy) moves.push([nr, nc]);
+          break;
+        }
+        nr += dr; nc += dc;
+      }
+    }
+  };
+
+  if (type === "P") {
+    const dir = col === "w" ? -1 : 1;
+    const startRow = col === "w" ? 6 : 1;
+    if (inBounds(r + dir, c) && !bd[r + dir][c]) {
+      moves.push([r + dir, c]);
+      if (r === startRow && !bd[r + 2 * dir][c]) moves.push([r + 2 * dir, c]);
+    }
+    for (const dc of [-1, 1]) {
+      const nc = c + dc, nr = r + dir;
+      if (inBounds(nr, nc) && bd[nr][nc] && bd[nr][nc][0] === enemy) {
+        moves.push([nr, nc]);
+      }
+    }
+  } else if (type === "N") {
+    for (const [dr, dc] of [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (inBounds(nr, nc) && (!bd[nr][nc] || bd[nr][nc][0] === enemy)) moves.push([nr, nc]);
+    }
+  } else if (type === "B") {
+    slide([[-1,-1],[-1,1],[1,-1],[1,1]]);
+  } else if (type === "R") {
+    slide([[-1,0],[1,0],[0,-1],[0,1]]);
+  } else if (type === "Q") {
+    slide([[-1,-1],[-1,1],[1,-1],[1,1],[-1,0],[1,0],[0,-1],[0,1]]);
+  } else if (type === "K") {
+    for (const [dr, dc] of [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]]) {
+      const nr = r + dr, nc = c + dc;
+      if (inBounds(nr, nc) && (!bd[nr][nc] || bd[nr][nc][0] === enemy)) moves.push([nr, nc]);
+    }
+  }
+  return moves;
+}
+
+function findKing(bd, col) {
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (bd[r][c] === col + "K") return [r, c];
+  }
+  return null;
+}
+
+function isInCheck(bd, col) {
+  const kPos = findKing(bd, col);
+  if (!kPos) return false;
+  const opp = col === "w" ? "b" : "w";
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (bd[r][c] && bd[r][c][0] === opp) {
+      if (rawMovesFor(bd, r, c).some(([mr, mc]) => mr === kPos[0] && mc === kPos[1])) return true;
+    }
+  }
+  return false;
+}
+
+function legalMovesFor(bd, r, c) {
+  const piece = bd[r][c];
+  if (!piece) return [];
+  const col = piece[0];
+  return rawMovesFor(bd, r, c).filter(([tr, tc]) => {
+    const copy = bd.map(row => [...row]);
+    copy[tr][tc] = copy[r][c];
+    copy[r][c] = null;
+    return !isInCheck(copy, col);
+  });
+}
+
+function allLegalMoves(bd, col) {
+  const list = [];
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    if (bd[r][c] && bd[r][c][0] === col) {
+      legalMovesFor(bd, r, c).forEach(([tr, tc]) => list.push({ fr: r, fc: c, tr, tc }));
+    }
+  }
+  return list;
+}
+
+function applyMoveOnBoard(bd, m) {
+  const piece = bd[m.fr][m.fc];
+  const targetPiece = bd[m.tr][m.tc];
+  const targetKey = `${m.tr},${m.tc}`;
+
+  // Kalkanlı piyon kontrolü
+  if (targetPiece && shieldPos === targetKey) {
+    shieldPos = null;
+    bd[m.fr][m.fc] = null;
+    document.getElementById("hintText").textContent = "🛡️ Kalkanlı piyon düşman saldırısını savuşturdu!";
+    return;
+  }
+
+  if (shieldPos === `${m.fr},${m.fc}`) shieldPos = targetKey;
+  bd[m.tr][m.tc] = piece;
+  bd[m.fr][m.fc] = null;
+
+  // Piyon terfisi
+  if (piece === "wP" && m.tr === 0) bd[m.tr][m.tc] = "wQ";
+  if (piece === "bP" && m.tr === 7) bd[m.tr][m.tc] = "bQ";
+}
+
+function onSquareClick(r, c) {
+  if (gameOver || turn !== "w") return;
+  const clickedPiece = board[r][c];
+
+  if (sel && legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
+    applyMoveOnBoard(board, { fr: sel[0], fc: sel[1], tr: r, tc: c });
+    sel = null;
+    legalMoves = [];
+    hintMove = null;
+
+    if (checkEndState()) return;
+
+    if (extraTurnActive) {
+      extraTurnActive = false;
+      turn = "w";
+      document.getElementById("hintText").textContent = "⚡ Çifte hamlenin ikinci adımını yap!";
+      renderBoard();
+      return;
+    }
+
+    turn = "b";
+    renderBoard();
+    setTimeout(aiMove, 340);
+    return;
+  }
+
+  if (clickedPiece && clickedPiece[0] === "w") {
+    sel = [r, c];
+    legalMoves = legalMovesFor(board, r, c);
+    renderBoard();
+  } else {
+    sel = null;
+    legalMoves = [];
+    renderBoard();
+  }
+}
+
+function activateDoubleMove() {
+  if (!doubleReady || extraTurnActive || turn !== "w" || gameOver) return;
+  doubleReady = false;
+  extraTurnActive = true;
+  document.getElementById("hintText").textContent = "⚡ Çifte Hamle aktif! Bu tur iki hamle yapabilirsin.";
+  renderBoard();
+}
+
+function evalBoard(bd) {
+  let score = 0;
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const p = bd[r][c];
+    if (!p) continue;
+    const v = VAL[p[1]] || 0;
+    const centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 2 : 0;
+    score += (p[0] === "b" ? v + centerBonus : -(v + centerBonus));
+  }
+  return score;
+}
+
+function pickBestMoveFor(bd, col, elo) {
+  const moves = allLegalMoves(bd, col);
+  if (!moves.length) return null;
+
+  // Elo seviyesine göre gürültü ve derinlik ayarı
+  const noise = elo <= 600 ? 38 : elo <= 1100 ? 18 : elo <= 1600 ? 7 : 1;
+  let best = moves[0], bestScore = -1e9;
+
+  for (const m of moves) {
+    const c1 = bd.map(row => [...row]);
+    const cap = c1[m.tr][m.tc];
+    c1[m.tr][m.tc] = c1[m.fr][m.fc];
+    c1[m.fr][m.fc] = null;
+
+    let s = (col === "b" ? 1 : -1) * evalBoard(c1);
+    if (cap) s += (VAL[cap[1]] || 10) * 1.4;
+
+    if (elo >= 1600) {
+      const opp = col === "b" ? "w" : "b";
+      const replies = allLegalMoves(c1, opp);
+      let worstReply = 0;
+      for (const rm of replies) {
+        const c2 = c1.map(row => [...row]);
+        const rcap = c2[rm.tr][rm.tc];
+        c2[rm.tr][rm.tc] = c2[rm.fr][rm.fc];
+        c2[rm.fr][rm.fc] = null;
+        const val = (col === "b" ? 1 : -1) * evalBoard(c2) - (rcap ? VAL[rcap[1]] : 0);
+        if (val < worstReply) worstReply = val;
+      }
+      s += worstReply * 0.45;
+    }
+
+    s += (Math.random() - 0.5) * noise;
+    if (s > bestScore) { bestScore = s; best = m; }
+  }
+  return best;
+}
+
+function showHint() {
+  if (gameOver || turn !== "w") return;
+  const best = pickBestMoveFor(board, "w", 1800);
+  if (!best) return;
+  hintMove = best;
+  const fromSq = `${FILES[best.fc]}${8 - best.fr}`;
+  const toSq = `${FILES[best.tc]}${8 - best.tr}`;
+  const cap = board[best.tr][best.tc];
+  document.getElementById("hintText").textContent = cap
+    ? `💡 İpucu: ${fromSq} → ${toSq} ile taş almayı değerlendir.`
+    : `💡 İpucu: ${fromSq} → ${toSq} hamlesi konumunu güçlendirir.`;
+  renderBoard();
+}
+
+function aiMove() {
+  if (gameOver || turn !== "b") return;
+  const m = pickBestMoveFor(board, "b", targetElo);
+  if (m) {
+    applyMoveOnBoard(board, m);
+    const fromSq = `${FILES[m.fc]}${8 - m.fr}`;
+    const toSq = `${FILES[m.tc]}${8 - m.tr}`;
+    document.getElementById("hintText").textContent = `Rakip (${targetElo} Elo): ${fromSq} → ${toSq}`;
+  }
+  if (checkEndState()) return;
+  turn = "w";
+  renderBoard();
+}
+
+function checkEndState() {
+  const wKing = findKing(board, "w");
+  const bKing = findKing(board, "b");
+  const wMoves = allLegalMoves(board, "w");
+  const bMoves = allLegalMoves(board, "b");
+
+  if (!bKing || (turn === "w" && bMoves.length === 0 && isInCheck(board, "b"))) {
+    gameOver = true;
+    const baseGold = REWARD_BY_ELO[targetElo] || 30;
+    const earned = state.perks.bonus ? Math.round(baseGold * 1.5) : baseGold;
+    state.gold += earned;
+    state.wins += 1;
+    state.elo += Math.max(8, Math.round((targetElo - state.elo) * 0.08 + 12));
+    saveState();
+    openResult("🏆 Galibiyet!", `${targetElo} Elo rakibi yendin! +${earned} altın ve yeni Elo puanı kazandın.`);
+    return true;
+  }
+
+  if (!wKing || (turn === "b" && wMoves.length === 0 && isInCheck(board, "w"))) {
+    gameOver = true;
+    state.elo = Math.max(400, state.elo - 8);
+    saveState();
+    openResult("Mağlubiyet", `Rakip üstün geldi. İpucu butonunu kullanarak tekrar deneyebilirsin!`);
+    return true;
+  }
+
+  if ((turn === "w" && bMoves.length === 0) || (turn === "b" && wMoves.length === 0)) {
+    gameOver = true;
+    state.gold += 10;
+    saveState();
+    openResult("Berabere (Pat)", `Oyun pat ile sonuçlandı. Teselli olarak +10 altın kazandın.`);
+    return true;
+  }
+  return false;
+}
+
+function openResult(title, desc) {
+  document.getElementById("resTitle").textContent = title;
+  document.getElementById("resDesc").textContent = desc;
+  document.getElementById("resModal").classList.add("open");
+  syncMenuUI();
+}
+
+function renderBoard() {
+  document.getElementById("topGold").textContent = state.gold;
+  const badge = document.getElementById("turnBadge");
+  if (turn === "w") {
+    badge.textContent = extraTurnActive ? "⚡ Çifte Sıra (Beyaz)" : "Sıra Sende (Beyaz)";
+    badge.className = "turn-badge";
+  } else {
+    badge.textContent = "Rakip Düşünüyor...";
+    badge.className = "turn-badge ai";
+  }
+
+  document.getElementById("btnDoubleMove").disabled = !doubleReady || extraTurnActive || turn !== "w" || gameOver;
+
+  const wCheck = isInCheck(board, "w");
+  const bCheck = isInCheck(board, "b");
+  const bEl = document.getElementById("board");
+  bEl.innerHTML = "";
+
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+    const sq = document.createElement("div");
+    const isLight = (r + c) % 2 === 0;
+    sq.className = `sq ${isLight ? "light" : "dark"}`;
+
+    if (sel && sel[0] === r && sel[1] === c) sq.classList.add("sel");
+    if (legalMoves.some(([mr, mc]) => mr === r && mc === c)) {
+      sq.classList.add(board[r][c] ? "cap" : "move");
+    }
+    if (hintMove && hintMove.fr === r && hintMove.fc === c) sq.classList.add("hint-from");
+    if (hintMove && hintMove.tr === r && hintMove.tc === c) sq.classList.add("hint-to");
+
+    const p = board[r][c];
+    if (p === "wK" && wCheck) sq.classList.add("check");
+    if (p === "bK" && bCheck) sq.classList.add("check");
+
+    if (p) {
+      const span = document.createElement("span");
+      span.className = p[0] === "w" ? "piece-w" : "piece-b";
+      span.textContent = GLYPHS[p];
+      sq.appendChild(span);
+    }
+    if (shieldPos === `${r},${c}`) {
+      const sh = document.createElement("span");
+      sh.className = "shield-dot";
+      sh.textContent = "🛡️";
+      sq.appendChild(sh);
+    }
+
+    sq.onclick = () => onSquareClick(r, c);
+    bEl.appendChild(sq);
+  }
+}
+
+syncMenuUI();
+</script>
+<script>window.OYUNCU_OL=1;</script>
+<script src="firebase-config.js"></script>
+<script src="sayac.js"></script>
+</body>
+</html>
