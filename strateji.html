@@ -2,440 +2,635 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Kale Kuşatması · PlayLab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>İmparatorluk Çağı · PlayLab</title>
 <style>
 :root{
   color-scheme:dark;
-  --bg:#0d0e1a;
-  --panel:#17192e;
-  --ink:#f5efe6;
+  --bg:#0b0d17;
+  --panel:#141829;
+  --panel2:#1b2038;
+  --border:rgba(255,255,255,.12);
+  --ink:#f4efe6;
   --gold:#f6c85f;
-  --coral:#e8806a;
-  --teal:#7fe0d0;
-  --purple:#9a5fb5;
-  --danger:#ff5a6e;
-  --ok:#8fd36a;
+  --teal:#5ce1e6;
+  --coral:#ff6b6b;
+  --ok:#7ed957;
 }
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none}
-body{
+html,body{
   margin:0;
-  min-height:100vh;
-  background:radial-gradient(circle at top,#22254a 0%,#0d0e1a 75%);
+  padding:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:var(--bg);
   color:var(--ink);
   font-family:"Trebuchet MS",Verdana,sans-serif;
-  display:flex;
+}
+
+/* Yatay uyarısı (telefon dik tutuluyorsa) */
+#rotateWarn{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:#0b0d17;
+  z-index:999;
   flex-direction:column;
   align-items:center;
-  padding:14px 12px 24px;
-}
-.wrap{
-  width:100%;
-  max-width:440px;
-  display:flex;
-  flex-direction:column;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
   gap:12px;
 }
-header{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
+@media (orientation:portrait) and (max-width:768px){
+  #rotateWarn{display:flex}
 }
+
+.app{
+  display:grid;
+  grid-template-rows:44px 1fr 28px;
+  height:100vh;
+  height:100dvh;
+  width:100vw;
+}
+
+/* Üst Bar */
+.topbar{
+  background:var(--panel);
+  border-bottom:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 12px;
+  gap:8px;
+}
+.brand{display:flex;align-items:center;gap:8px}
 .back{
   text-decoration:none;
   color:var(--ink);
   background:rgba(255,255,255,.1);
-  padding:7px 12px;
-  border-radius:10px;
-  font-size:14px;
+  padding:4px 10px;
+  border-radius:8px;
+  font-size:12px;
   font-weight:bold;
 }
-h1{
-  margin:0;
-  font-size:22px;
-  color:#fff3b0;
-  text-shadow:0 2px 0 var(--coral);
+.title{font-weight:bold;font-size:15px;color:#fff3b0;letter-spacing:.4px}
+.res-bar{display:flex;align-items:center;gap:10px;font-size:12px}
+.pill{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  padding:4px 9px;
+  border-radius:99px;
+  display:flex;
+  align-items:center;
+  gap:4px;
 }
-.stats{
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:8px;
-}
-.stat{
-  background:var(--panel);
-  border:1px solid rgba(255,255,255,.12);
-  border-radius:14px;
-  padding:8px 10px;
-  text-align:center;
-}
-.stat small{display:block;opacity:.7;font-size:11px}
-.stat b{font-size:17px;color:var(--gold)}
-.stat.turn b{color:var(--teal)}
-.stat.rec b{color:var(--ok)}
+.pill b{color:var(--gold)}
+.pill.sci b{color:var(--teal)}
+.pill.trn b{color:var(--ok)}
 
-.board{
+/* Ana Yatay Alan: Sol Harita + Sağ Kontrol Paneli */
+.main{
   display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:6px;
-  background:rgba(0,0,0,.35);
-  padding:8px;
-  border-radius:18px;
-  border:2px solid rgba(255,255,255,.12);
-  aspect-ratio:1/1;
+  grid-template-columns:1fr 310px;
+  overflow:hidden;
 }
-.cell{
-  border-radius:12px;
+
+.map-wrap{
+  position:relative;
+  background:radial-gradient(circle at center,#18233c 0%,#0b0f1d 100%);
+  padding:8px;
   display:flex;
   flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  position:relative;
-  font-weight:bold;
-  cursor:pointer;
-  transition:transform .1s, border-color .15s;
-  border:2px solid transparent;
-  background:#1f223d;
+  overflow:hidden;
 }
-.cell:active{transform:scale(.94)}
-.cell.player{background:linear-gradient(145deg,#214d4c,#17353d);border-color:rgba(127,224,208,.35)}
-.cell.enemy{background:linear-gradient(145deg,#4d1f2d,#33141f);border-color:rgba(255,90,110,.35)}
-.cell.neutral{background:#1b1d33;border-color:rgba(255,255,255,.08)}
-.cell.sel{border-color:#fff3b0;box-shadow:0 0 12px rgba(255,243,176,.5);transform:scale(1.03)}
-.cell.target{border-color:var(--coral);animation:pulse 1s infinite}
-@keyframes pulse{50%{box-shadow:0 0 10px var(--coral)}}
-
-.icon{font-size:22px;line-height:1.1}
-.lvl{
-  font-size:11px;
-  background:rgba(0,0,0,.55);
-  padding:1px 6px;
-  border-radius:99px;
-  margin-top:2px;
-}
-
-.log{
-  background:var(--panel);
-  border-radius:12px;
-  padding:10px 12px;
-  font-size:13px;
-  min-height:40px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  border:1px solid rgba(255,255,255,.1);
-  color:#fff3b0;
-}
-
-.actions{
+.map-grid{
+  flex:1;
   display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:8px;
+  grid-template-columns:repeat(8,1fr);
+  grid-template-rows:repeat(4,1fr);
+  gap:5px;
 }
+.prov{
+  border-radius:10px;
+  border:2px solid rgba(255,255,255,.15);
+  padding:5px 6px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  cursor:pointer;
+  position:relative;
+  transition:transform .08s, box-shadow .12s;
+  overflow:hidden;
+}
+.prov:active{transform:scale(.96)}
+.prov.sel{
+  border-color:#fff3b0;
+  box-shadow:0 0 12px rgba(255,243,176,.65);
+  z-index:2;
+}
+.prov.adj{
+  border-style:dashed;
+  border-color:#ffffff;
+}
+.p-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:bold;opacity:.92}
+.p-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%}
+.p-mid{text-align:center;font-size:14px;font-weight:bold;text-shadow:0 1px 2px #000}
+.p-bot{display:flex;justify-content:space-between;font-size:9px;opacity:.85}
+
+/* Ülke Renkleri */
+.f-player{background:linear-gradient(145deg,#1d5c75,#12394a)}
+.f-byz{background:linear-gradient(145deg,#61296e,#3d1747)}
+.f-ven{background:linear-gradient(145deg,#7a5d1c,#4d390e)}
+.f-mam{background:linear-gradient(145deg,#246338,#153d22)}
+.f-neu{background:linear-gradient(145deg,#2d3247,#1e2233)}
+
+/* Sağ Panel */
+.side{
+  background:var(--panel);
+  border-left:1px solid var(--border);
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:8px;
+  overflow-y:auto;
+}
+.card{
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:8px 10px;
+}
+.card h3{
+  margin:0 0 6px;
+  font-size:13px;
+  color:#fff3b0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:11px}
+.kv span{opacity:.75}
+.kv b{color:#fff;float:right}
+
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 button{
   border:none;
-  border-radius:14px;
-  padding:13px 10px;
+  border-radius:9px;
+  padding:8px 6px;
   font-family:inherit;
-  font-size:15px;
+  font-size:11px;
   font-weight:bold;
   cursor:pointer;
   color:var(--ink);
-  background:var(--panel);
-  border:2px solid rgba(255,255,255,.15);
+  background:#262d4d;
+  border:1px solid rgba(255,255,255,.16);
 }
-button:disabled{opacity:.38;cursor:not-allowed}
-.btn-unit{background:#234652;border-color:var(--teal)}
-.btn-mine{background:#473a1e;border-color:var(--gold)}
-.btn-atk{background:#592330;border-color:var(--coral)}
-.btn-end{
-  grid-column:1/-1;
-  background:var(--coral);
-  color:#14142b;
-  border-color:#fff3b0;
-  font-size:17px;
+button:active{transform:scale(.97)}
+button:disabled{opacity:.35;cursor:not-allowed}
+.b-army{background:#1e4e63;border-color:var(--teal)}
+.b-eco{background:#4f3e19;border-color:var(--gold)}
+.b-fort{background:#343a59}
+.b-move{background:#5c2432;border-color:var(--coral)}
+.b-war{background:#6e1d2a;border-color:#ff5268}
+.b-peace{background:#215435;border-color:var(--ok)}
+.b-tech{background:#2a3463;border-color:#8fa8ff;grid-column:1/-1}
+
+.b-turn{
+  background:linear-gradient(90deg,#f6c85f,#e8806a);
+  color:#111322;
+  font-size:14px;
+  padding:10px;
+  border:none;
+  width:100%;
 }
+
+/* Alt Bilgi Çubuğu */
+.botbar{
+  background:#090b14;
+  border-top:1px solid var(--border);
+  padding:0 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  font-size:11px;
+}
+#log{color:#fff3b0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:75%}
+.live{opacity:.65}
 
 .modal{
   position:fixed;
   inset:0;
-  background:rgba(10,11,22,.88);
-  backdrop-filter:blur(6px);
+  background:rgba(8,10,20,.9);
   display:none;
   align-items:center;
   justify-content:center;
-  padding:20px;
-  z-index:10;
+  z-index:50;
 }
 .modal.open{display:flex}
-.box{
+.mbox{
   background:var(--panel);
   border:2px solid var(--gold);
-  border-radius:22px;
-  padding:22px;
-  max-width:340px;
-  width:100%;
+  border-radius:18px;
+  padding:20px;
+  width:340px;
   text-align:center;
-  display:flex;
-  flex-direction:column;
-  gap:12px;
 }
-.box h2{margin:0;font-size:26px;color:#fff3b0}
-.live{text-align:center;font-size:12px;opacity:.65;margin-top:4px}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <a class="back" href="index.html">← Vitrin</a>
-    <h1>Kale Kuşatması</h1>
-    <button onclick="resetGame()" style="padding:7px 11px;font-size:13px">Sıfırla</button>
-  </header>
 
-  <div class="stats">
-    <div class="stat"><small>Altın (+<span id="inc">10</span>/tur)</small><b id="gold">25</b></div>
-    <div class="stat turn"><small>Tur</small><b id="turn">1</b></div>
-    <div class="stat rec"><small>En İyi Zafer</small><b id="best">-</b></div>
-  </div>
-
-  <div class="board" id="board"></div>
-
-  <div class="log" id="log">Kendi toprağına dokun: Asker bas veya Maden kur.</div>
-
-  <div class="actions">
-    <button class="btn-unit" id="bUnit" onclick="buyUnit()">⚔️ Asker (10)</button>
-    <button class="btn-mine" id="bMine" onclick="buildMine()">⛏️ Maden (15)</button>
-    <button class="btn-atk" id="bAtk" onclick="attackTarget()">🔥 Saldır</button>
-    <button class="btn-end" onclick="endTurn()">Turu Bitir ⏭️</button>
-  </div>
-
-  <div class="live">Şu an <b data-canli>–</b> kişi oynuyor</div>
+<div id="rotateWarn">
+  <div style="font-size:42px">📱🔄</div>
+  <h2 style="margin:0;color:#fff3b0">Ekranı Yatay Çevir</h2>
+  <p style="margin:0;opacity:.75;font-size:14px">İmparatorluk Çağı haritası yatay (landscape) ekranda tam görünüm için tasarlandı.</p>
 </div>
 
-<div class="modal" id="modal">
-  <div class="box">
-    <h2 id="mTitle">Zafer!</h2>
-    <p id="mDesc"></p>
-    <button class="btn-end" onclick="resetGame()">Tekrar Oyna</button>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <a class="back" href="index.html">← Vitrin</a>
+      <span class="title">İmparatorluk Çağı</span>
+    </div>
+    <div class="res-bar">
+      <div class="pill">💰 <b id="uiGold">120</b> (<span id="uiInc">+24</span>)</div>
+      <div class="pill sci">🔬 Tech Sv.<b id="uiTech">1</b></div>
+      <div class="pill trn">⏳ Tur <b id="uiTurn">1</b></div>
+      <button onclick="initGame()" style="padding:4px 9px">Yeniden</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="map-wrap">
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+
+    <div class="side">
+      <div class="card" id="provCard">
+        <h3><span id="pTitle">Eyalet Seç</span><span id="pOwnerBadge" style="font-size:11px"></span></h3>
+        <div class="kv">
+          <div><span>Ordu:</span> <b id="pArmy">0</b></div>
+          <div><span>Ekonomi:</span> <b id="pEco">1</b></div>
+          <div><span>Kale Sv.:</span> <b id="pFort">0</b></div>
+          <div><span>Gelir:</span> <b id="pInc">+0</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Eyalet & Harekat</h3>
+        <div class="btns">
+          <button class="b-army" id="btnRecruit" onclick="recruit()">⚔️ +15 Asker (20)</button>
+          <button class="b-eco" id="btnEco" onclick="investEco()">🪙 Ekonomi +1 (25)</button>
+          <button class="b-fort" id="btnFort" onclick="buildFort()">🏰 Kale Kur (35)</button>
+          <button class="b-move" id="btnAction" onclick="toggleMoveMode()">🚩 Saldır / Kaydır</button>
+          <button class="b-tech" id="btnTech" onclick="upgradeTech()">🔬 Teknoloji Geliştir (<span id="techCost">50</span> Altın)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Diplomasi (<span id="dipFaction">-</span>)</h3>
+        <div class="btns">
+          <button class="b-war" id="btnWar" onclick="setWar(true)">🔥 Savaş İlan Et</button>
+          <button class="b-peace" id="btnPeace" onclick="setWar(false)">🕊️ Barış (40 Altın)</button>
+        </div>
+      </div>
+
+      <button class="b-turn" onclick="nextTurn()">TURU BİTİR (Yıl İlerle) ⏭️</button>
+    </div>
+  </div>
+
+  <div class="botbar">
+    <div id="log">Kendi eyaletini seçip asker bas, ardından komşu bölgeye saldır.</div>
+    <div class="live">Canlı: <b data-canli>–</b></div>
+  </div>
+</div>
+
+<div class="modal" id="endModal">
+  <div class="mbox">
+    <h2 id="mTitle" style="color:#fff3b0;margin-top:0">Zafer!</h2>
+    <p id="mText" style="font-size:14px"></p>
+    <button class="b-turn" onclick="initGame()">Yeni Sefer Başlat</button>
   </div>
 </div>
 
 <script>
-const SIZE = 5;
-let grid = [];
-let gold = 25;
-let turn = 1;
-let sel = null;
-let target = null;
-let over = false;
-let bestTurn = localStorage.getItem('playlab_strat_best') || '-';
+const COLS = 8, ROWS = 4;
+const NAMES = [
+  "Edirne","Trakya","İstanbul","İzmit","Bolu","Sinop","Samsun","Trabzon",
+  "Çanakkale","Bursa","Eskişehir","Ankara","Çorum","Sivas","Erzincan","Erzurum",
+  "İzmir","Manisa","Afyon","Konya","Kayseri","Malatya","Elazığ","Van",
+  "Muğla","Antalya","Mersin","Adana","Halep","Şam","Musul","Bağdat"
+];
 
-function init() {
-  grid = [];
-  for (let r = 0; r < SIZE; r++) {
-    for (let c = 0; c < SIZE; c++) {
-      let owner = 'neutral', type = 'empty', power = 0;
-      if (r === 0 && c === 0) { owner = 'player'; type = 'castle'; power = 3; }
-      else if ((r === 0 && c === 1) || (r === 1 && c === 0)) { owner = 'player'; type = 'unit'; power = 1; }
-      else if (r === SIZE - 1 && c === SIZE - 1) { owner = 'enemy'; type = 'castle'; power = 4; }
-      else if ((r === SIZE - 1 && c === SIZE - 2) || (r === SIZE - 2 && c === SIZE - 1)) { owner = 'enemy'; type = 'unit'; power = 1; }
-      else if (Math.random() < 0.28) { owner = 'enemy'; type = 'unit'; power = 1; }
-      grid.push({ r, c, owner, type, power });
-    }
-  }
-  gold = 25;
+const FACTIONS = {
+  player: { name: "İmparatorluğun", war: false },
+  byz:    { name: "Bizans", war: true },
+  ven:    { name: "Venedik", war: false },
+  mam:    { name: "Memlük", war: false },
+  neu:    { name: "Bağımsız", war: true }
+};
+
+let provinces = [];
+let gold = 120;
+let tech = 1;
+let turn = 1;
+let selIdx = 9; // Bursa başlangıç
+let moveMode = false;
+let gameOver = false;
+
+function initGame() {
+  gold = 120;
+  tech = 1;
   turn = 1;
-  sel = 0;
-  target = null;
-  over = false;
-  document.getElementById('modal').classList.remove('open');
-  setLog('Kendi kareni seçip asker güçlendir, ardından komşu düşmana saldır!');
+  selIdx = 9;
+  moveMode = false;
+  gameOver = false;
+  FACTIONS.byz.war = true;
+  FACTIONS.ven.war = false;
+  FACTIONS.mam.war = false;
+  FACTIONS.neu.war = true;
+
+  provinces = NAMES.map((name, i) => {
+    let owner = "neu", army = 8 + Math.floor(Math.random() * 8), eco = 1, fort = 0;
+    // Oyuncu merkezi (Bursa, Eskişehir, İzmit, Çanakkale)
+    if ([3, 8, 9, 10].includes(i)) { owner = "player"; army = 22; eco = 2; }
+    // Bizans (İstanbul, Edirne, Trakya)
+    else if ([0, 1, 2].includes(i)) { owner = "byz"; army = 18; eco = 2; fort = i === 2 ? 1 : 0; }
+    // Venedik (İzmir, Muğla, Antalya)
+    else if ([16, 24, 25].includes(i)) { owner = "ven"; army = 18; eco = 2; }
+    // Memlük (Halep, Şam, Bağdat, Adana)
+    else if ([27, 28, 29, 31].includes(i)) { owner = "mam"; army = 20; eco = 2; }
+
+    return { id: i, name, owner, army, eco, fort };
+  });
+
+  document.getElementById("endModal").classList.remove("open");
+  logMsg("Sefer başladı! Bursa ve çevresi senin kontrolünde. Bizans ile savaştasın.");
   render();
 }
 
-function calcIncome() {
-  let base = 8;
-  grid.forEach(cell => {
-    if (cell.owner === 'player') {
-      base += 1;
-      if (cell.type === 'mine') base += 7;
-    }
-  });
-  return base;
-}
-
-function neighbors(idx) {
-  const { r, c } = grid[idx];
-  const res = [];
+function getAdj(idx) {
+  const r = Math.floor(idx / COLS), c = idx % COLS, res = [];
   [[r-1,c],[r+1,c],[r,c-1],[r,c+1]].forEach(([nr, nc]) => {
-    if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) res.push(nr * SIZE + nc);
+    if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) res.push(nr * COLS + nc);
   });
   return res;
 }
 
-function selectCell(idx) {
-  if (over) return;
-  const cell = grid[idx];
-  if (cell.owner === 'player') {
-    sel = idx;
-    target = null;
-    setLog(cell.type === 'castle' ? `Ana Kalen (Güç: ${cell.power})` : cell.type === 'mine' ? 'Altın Madeni (+7 ekstra altın)' : `Birlik Seçildi (Güç: ${cell.power})`);
-  } else if (sel !== null && neighbors(sel).includes(idx) && grid[sel].power > 0) {
-    target = idx;
-    setLog(`Hedef seçildi! Saldırı gücü: ${grid[sel].power} vs Savunma: ${cell.power}`);
+function calcIncome(faction) {
+  let sum = 10;
+  provinces.forEach(p => {
+    if (p.owner === faction) {
+      sum += p.eco * 4 + (faction === "player" ? tech * 2 : 2);
+    }
+  });
+  return sum;
+}
+
+function clickProv(idx) {
+  if (gameOver) return;
+  const target = provinces[idx];
+  const current = provinces[selIdx];
+
+  // Harekat modundaysa ve bitişik bir eyalete tıklandıysa
+  if (moveMode && current.owner === "player" && getAdj(selIdx).includes(idx)) {
+    executeMove(selIdx, idx);
+    moveMode = false;
+    render();
+    return;
+  }
+
+  moveMode = false;
+  selIdx = idx;
+  render();
+}
+
+function toggleMoveMode() {
+  const p = provinces[selIdx];
+  if (p.owner !== "player" || p.army <= 1) {
+    logMsg("Harekat için en az 2 askeri olan kendi eyaletini seç.");
+    return;
+  }
+  moveMode = !moveMode;
+  logMsg(moveMode ? "Haritada yanıp sönen komşu eyalete dokun!" : "Harekat iptal edildi.");
+  render();
+}
+
+function executeMove(fromIdx, toIdx) {
+  const from = provinces[fromIdx];
+  const to = provinces[toIdx];
+  const send = from.army - 1;
+  if (send <= 0) return;
+
+  // Kendi eyaletine birlik kaydırma
+  if (to.owner === "player") {
+    from.army = 1;
+    to.army += send;
+    selIdx = toIdx;
+    logMsg(`${from.name} birlikleri ${to.name} eyaletine kaydırıldı (+${send}).`);
+    return;
+  }
+
+  // Barış kontrolü
+  if (!FACTIONS[to.owner].war) {
+    logMsg(`${FACTIONS[to.owner].name} ile barıştasın! Önce savaş ilan et.`);
+    return;
+  }
+
+  // Savaş hesabı (Teknoloji ve Kale bonusu dahil)
+  const atkPower = send * (1 + (tech - 1) * 0.15);
+  const defPower = to.army * (1 + to.fort * 0.35);
+
+  from.army = 1;
+  if (atkPower > defPower) {
+    const survivors = Math.max(1, Math.round((atkPower - defPower) / (1 + (tech - 1) * 0.15)));
+    const oldOwner = FACTIONS[to.owner].name;
+    to.owner = "player";
+    to.army = survivors;
+    if (to.fort > 0) to.fort -= 1;
+    selIdx = toIdx;
+    logMsg(`ZAFER! ${to.name}, ${oldOwner} elinden fethedildi!`);
+    checkVictory();
   } else {
-    setLog('Önce kendi birliğini seç, sonra bitişik kareye dokun.');
+    const remDef = Math.max(1, Math.round((defPower - atkPower) / (1 + to.fort * 0.35)));
+    to.army = remDef;
+    logMsg(`${to.name} kuşatması püskürtüldü! Savunmada ${remDef} asker kaldı.`);
+  }
+}
+
+function recruit() {
+  const p = provinces[selIdx];
+  if (p.owner !== "player" || gold < 20) return;
+  gold -= 20;
+  p.army += 15;
+  logMsg(`${p.name} eyaletinde +15 yeni asker toplandı.`);
+  render();
+}
+
+function investEco() {
+  const p = provinces[selIdx];
+  if (p.owner !== "player" || gold < 25) return;
+  gold -= 25;
+  p.eco += 1;
+  logMsg(`${p.name} ekonomisi Sv.${p.eco} oldu!`);
+  render();
+}
+
+function buildFort() {
+  const p = provinces[selIdx];
+  if (p.owner !== "player" || gold < 35 || p.fort >= 3) return;
+  gold -= 35;
+  p.fort += 1;
+  logMsg(`${p.name} surları güçlendirildi (Kale Sv.${p.fort}).`);
+  render();
+}
+
+function upgradeTech() {
+  const cost = tech * 50;
+  if (gold < cost) return;
+  gold -= cost;
+  tech += 1;
+  logMsg(`Teknoloji Sv.${tech} tamamlandı! Ordu saldırısı ve vergiler arttı.`);
+  render();
+}
+
+function setWar(declare) {
+  const f = provinces[selIdx].owner;
+  if (f === "player" || f === "neu") return;
+  if (declare) {
+    FACTIONS[f].war = true;
+    logMsg(`${FACTIONS[f].name} devletine SAVAŞ ilan edildi!`);
+  } else {
+    if (gold < 40) return;
+    gold -= 40;
+    FACTIONS[f].war = false;
+    logMsg(`${FACTIONS[f].name} ile barış antlaşması imzalandı.`);
   }
   render();
 }
 
-function buyUnit() {
-  if (sel === null || over) return;
-  const cell = grid[sel];
-  if (cell.owner !== 'player' || gold < 10) return;
-  if (cell.type === 'mine') { setLog('Madene asker basılamaz, boş/birlik kare seç.'); return; }
-  if (cell.power >= 5) { setLog('Bu kare maksimum güce (5) ulaştı!'); return; }
-  gold -= 10;
-  if (cell.type === 'empty') cell.type = 'unit';
-  cell.power += 1;
-  setLog(`Birlik güçlendi! Yeni güç: ${cell.power}`);
-  render();
-}
+function nextTurn() {
+  if (gameOver) return;
 
-function buildMine() {
-  if (sel === null || over) return;
-  const cell = grid[sel];
-  if (cell.owner !== 'player' || gold < 15) return;
-  if (cell.type !== 'empty') { setLog('Maden sadece boş kendi toprağına kurulur.'); return; }
-  gold -= 15;
-  cell.type = 'mine';
-  cell.power = 0;
-  setLog('Altın Madeni kuruldu! Her tur +7 ekstra altın.');
-  render();
-}
+  // Yapay zeka devletleri (Bizans, Venedik, Memlük)
+  ["byz", "ven", "mam"].forEach(f => {
+    const myProvs = provinces.filter(p => p.owner === f);
+    if (myProvs.length === 0) return;
 
-function attackTarget() {
-  if (sel === null || target === null || over) return;
-  const atkCell = grid[sel];
-  const defCell = grid[target];
-  if (atkCell.power <= 0) { setLog('Saldırmak için bu karede asker olmalı.'); return; }
+    // Bütçe ve asker basma
+    const grow = myProvs[Math.floor(Math.random() * myProvs.length)];
+    grow.army += 6 + Math.floor(turn / 4);
 
-  const wasEnemyCastle = defCell.type === 'castle' && defCell.owner === 'enemy';
-  if (atkCell.power > defCell.power) {
-    const rem = Math.max(1, atkCell.power - defCell.power);
-    defCell.owner = 'player';
-    defCell.type = wasEnemyCastle ? 'castle' : 'unit';
-    defCell.power = rem;
-    if (atkCell.type !== 'castle') {
-      atkCell.type = 'empty';
-      atkCell.power = 0;
-    } else {
-      atkCell.power = Math.max(1, atkCell.power - 1);
+    // Rastgele diplomatik gerilim
+    if (!FACTIONS[f].war && Math.random() < 0.08 && turn > 3) {
+      FACTIONS[f].war = true;
+      logMsg(`DİKKAT! ${FACTIONS[f].name} sana savaş ilan etti!`);
     }
-    sel = target;
-    target = null;
-    setLog('Bölge fethedildi!');
-    if (wasEnemyCastle) return finishGame(true);
-  } else {
-    defCell.power = Math.max(0, defCell.power - atkCell.power);
-    if (atkCell.type !== 'castle') {
-      atkCell.type = 'empty';
-      atkCell.power = 0;
-    } else {
-      atkCell.power = 1;
-    }
-    target = null;
-    setLog('Saldırı püskürtüldü! Birliğin eridi.');
-  }
-  render();
-}
 
-function endTurn() {
-  if (over) return;
-  // Yapay zeka hamlesi
-  const enemyCells = grid.map((c, i) => ({ c, i })).filter(x => x.c.owner === 'enemy');
-  if (enemyCells.length > 0) {
-    // Rastgele bir düşman birliğini güçlendir
-    const grow = enemyCells[Math.floor(Math.random() * enemyCells.length)].c;
-    if (grow.power < 4) grow.power += 1;
-
-    // Oyuncuya komşu en güçlü düşman birliğiyle saldır
-    for (const item of enemyCells) {
-      if (item.c.power < 2) continue;
-      const adjPlayer = neighbors(item.i).filter(n => grid[n].owner === 'player');
-      if (adjPlayer.length > 0) {
-        const tIdx = adjPlayer[Math.floor(Math.random() * adjPlayer.length)];
-        const pCell = grid[tIdx];
-        if (item.c.power > pCell.power) {
-          const isPlayerCastle = pCell.type === 'castle';
-          pCell.owner = 'enemy';
-          pCell.type = 'unit';
-          pCell.power = Math.max(1, item.c.power - pCell.power);
-          if (item.c.type !== 'castle') { item.c.type = 'empty'; item.c.power = 0; }
-          setLog('Düşman bir bölgemizi ele geçirdi!');
-          if (isPlayerCastle) { render(); return finishGame(false); }
-          break;
+    // Sınır saldırısı
+    for (const p of myProvs) {
+      if (p.army < 14) continue;
+      const targets = getAdj(p.id).map(id => provinces[id]).filter(t => t.owner !== f && (t.owner === "neu" || (t.owner === "player" && FACTIONS[f].war)));
+      if (targets.length > 0 && Math.random() < 0.55) {
+        const t = targets[Math.floor(Math.random() * targets.length)];
+        const atk = p.army - 2;
+        const def = t.army * (1 + t.fort * 0.35);
+        p.army = 2;
+        if (atk > def) {
+          t.owner = f;
+          t.army = Math.max(2, Math.round(atk - def));
+          if (t.owner === "player") logMsg(`${FACTIONS[f].name}, ${t.name} eyaletini işgal etti!`);
+        } else {
+          t.army = Math.max(1, Math.round((def - atk) / (1 + t.fort * 0.35)));
         }
+        break;
       }
     }
-  }
-
-  turn++;
-  gold += calcIncome();
-  target = null;
-  render();
-}
-
-function finishGame(win) {
-  over = true;
-  if (win) {
-    if (bestTurn === '-' || turn < Number(bestTurn)) {
-      bestTurn = turn;
-      localStorage.setItem('playlab_strat_best', bestTurn);
-    }
-    document.getElementById('mTitle').textContent = 'Zafer Senin!';
-    document.getElementById('mDesc').textContent = `Düşman kalesini ${turn} turda fethettin!`;
-  } else {
-    document.getElementById('mTitle').textContent = 'Kale Düştü';
-    document.getElementById('mDesc').textContent = 'Düşman ordusu ana kaleni ele geçirdi.';
-  }
-  document.getElementById('modal').classList.add('open');
-  render();
-}
-
-function resetGame() { init(); }
-function setLog(t) { document.getElementById('log').textContent = t; }
-
-function render() {
-  document.getElementById('gold').textContent = gold;
-  document.getElementById('inc').textContent = calcIncome();
-  document.getElementById('turn').textContent = turn;
-  document.getElementById('best').textContent = bestTurn === '-' ? '-' : bestTurn + ' Tur';
-
-  const bEl = document.getElementById('board');
-  bEl.innerHTML = '';
-  const adj = sel !== null ? neighbors(sel) : [];
-
-  grid.forEach((cell, idx) => {
-    const d = document.createElement('div');
-    d.className = `cell ${cell.owner}` + (sel === idx ? ' sel' : '') + (adj.includes(idx) && cell.owner !== 'player' && sel !== null && grid[sel].power > 0 ? ' target' : '');
-    let ico = '';
-    if (cell.type === 'castle') ico = cell.owner === 'player' ? '🏰' : '🏯';
-    else if (cell.type === 'mine') ico = '⛏️';
-    else if (cell.type === 'unit') ico = cell.owner === 'player' ? '🛡️' : '👹';
-
-    d.innerHTML = `<span class="icon">${ico}</span>` + (cell.power > 0 ? `<span class="lvl">⚔️ ${cell.power}</span>` : '');
-    d.onclick = () => selectCell(idx);
-    bEl.appendChild(d);
   });
 
-  const sCell = sel !== null ? grid[sel] : null;
-  document.getElementById('bUnit').disabled = !(sCell && sCell.owner === 'player' && sCell.type !== 'mine' && sCell.power < 5 && gold >= 10);
-  document.getElementById('bMine').disabled = !(sCell && sCell.owner === 'player' && sCell.type === 'empty' && gold >= 15);
-  document.getElementById('bAtk').disabled = !(sCell && sCell.power > 0 && target !== null);
+  turn++;
+  gold += calcIncome("player");
+  moveMode = false;
+  checkVictory();
+  render();
 }
 
-init();
+function checkVictory() {
+  const playerCount = provinces.filter(p => p.owner === "player").length;
+  if (playerCount === 0) {
+    gameOver = true;
+    document.getElementById("mTitle").textContent = "İmparatorluk Yıkıldı";
+    document.getElementById("mText").textContent = `${turn}. turda son eyaletini kaybettin.`;
+    document.getElementById("endModal").classList.add("open");
+  } else if (playerCount >= 22) {
+    gameOver = true;
+    const best = localStorage.getItem("playlab_aoh_best");
+    if (!best || turn < Number(best)) localStorage.setItem("playlab_aoh_best", turn);
+    document.getElementById("mTitle").textContent = "Cihan Hakimiyeti!";
+    document.getElementById("mText").textContent = `Haritanın büyük bölümünü (${playerCount}/32 eyalet) ${turn} turda fethettin!`;
+    document.getElementById("endModal").classList.add("open");
+  }
+}
+
+function logMsg(msg) {
+  document.getElementById("log").textContent = msg;
+}
+
+function render() {
+  document.getElementById("uiGold").textContent = gold;
+  document.getElementById("uiInc").textContent = "+" + calcIncome("player");
+  document.getElementById("uiTech").textContent = tech;
+  document.getElementById("uiTurn").textContent = turn;
+  document.getElementById("techCost").textContent = tech * 50;
+
+  const gridEl = document.getElementById("mapGrid");
+  gridEl.innerHTML = "";
+  const adjList = moveMode ? getAdj(selIdx) : [];
+
+  provinces.forEach((p, i) => {
+    const d = document.createElement("div");
+    d.className = `prov f-${p.owner}` + (selIdx === i ? " sel" : "") + (adjList.includes(i) ? " adj" : "");
+    d.innerHTML = `
+      <div class="p-top">
+        <span class="p-name">${p.name}</span>
+        <span>${p.fort > 0 ? "🏰" + p.fort : ""}</span>
+      </div>
+      <div class="p-mid">⚔️ ${p.army}</div>
+      <div class="p-bot">
+        <span>🪙${p.eco}</span>
+        <span>${FACTIONS[p.owner].name.slice(0,3)}</span>
+      </div>
+    `;
+    d.onclick = () => clickProv(i);
+    gridEl.appendChild(d);
+  });
+
+  // Sağ panel güncelleme
+  const cur = provinces[selIdx];
+  const isMine = cur.owner === "player";
+  document.getElementById("pTitle").textContent = cur.name;
+  document.getElementById("pOwnerBadge").textContent = FACTIONS[cur.owner].name;
+  document.getElementById("pArmy").textContent = cur.army;
+  document.getElementById("pEco").textContent = "Sv." + cur.eco;
+  document.getElementById("pFort").textContent = "Sv." + cur.fort;
+  document.getElementById("pInc").textContent = "+" + (cur.eco * 4 + (isMine ? tech * 2 : 2));
+
+  document.getElementById("btnRecruit").disabled = !(isMine && gold >= 20);
+  document.getElementById("btnEco").disabled = !(isMine && gold >= 25);
+  document.getElementById("btnFort").disabled = !(isMine && gold >= 35 && cur.fort < 3);
+  document.getElementById("btnAction").disabled = !(isMine && cur.army > 1);
+  document.getElementById("btnAction").textContent = moveMode ? "❌ İptal Et" : "🚩 Saldır / Kaydır";
+  document.getElementById("btnTech").disabled = gold < tech * 50;
+
+  const fObj = FACTIONS[cur.owner];
+  document.getElementById("dipFaction").textContent = fObj.name;
+  document.getElementById("btnWar").disabled = isMine || cur.owner === "neu" || fObj.war;
+  document.getElementById("btnPeace").disabled = isMine || cur.owner === "neu" || !fObj.war || gold < 40;
+}
+
+initGame();
 </script>
 <script>window.OYUNCU_OL=1;</script>
 <script src="firebase-config.js"></script>
